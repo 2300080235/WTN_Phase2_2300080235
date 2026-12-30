@@ -1,0 +1,91 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: auth-service
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/auth/**
+        - id: student-service
+          uri: ${STUDENT_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/students/**
+        - id: faculty-service
+          uri: ${FACULTY_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/faculty/**
+        - id: course-service-courses
+          uri: ${COURSE_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/courses/**,/api/departments/**,/api/enrollments/**
+        - id: attendance-service
+          uri: ${ATTENDANCE_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/attendance/**
+        - id: result-service
+          uri: ${RESULT_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/results/**,/api/reports/**
+        # Health endpoints proxied for live microservice health dashboard
+        - id: auth-health
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/health/auth
+          filters:
+            - RewritePath=/health/auth, /actuator/health
+        - id: student-health
+          uri: ${STUDENT_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/health/student
+          filters:
+            - RewritePath=/health/student, /actuator/health
+        - id: faculty-health
+          uri: ${FACULTY_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/health/faculty
+          filters:
+            - RewritePath=/health/faculty, /actuator/health
+        - id: course-health
+          uri: ${COURSE_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/health/course
+          filters:
+            - RewritePath=/health/course, /actuator/health
+        - id: attendance-health
+          uri: ${ATTENDANCE_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/health/attendance
+          filters:
+            - RewritePath=/health/attendance, /actuator/health
+        - id: result-health
+          uri: ${RESULT_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/health/result
+          filters:
+            - RewritePath=/health/result, /actuator/health
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
